@@ -1,0 +1,19 @@
+# Node
+node_modules/
+npm-debug.log
+
+# Environment
+.env
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+
+# Coverage
+coverage/
+
+# Dependency check reports
+dependency-check-report.*
