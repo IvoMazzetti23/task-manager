@@ -4,13 +4,36 @@ services:
   app:
     build: .
     ports:
-      - '3001:3000'
+      - "${APP_PORT:-3001}:3000"
     environment:
-      - MONGO_URI=mongodb://mongo:27017/tasksdb
+      - MONGO_URI=${MONGO_URI:-mongodb://mongo:27017/tasksdb}
     depends_on:
-      - mongo
+      mongo:
+        condition: service_healthy
 
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: jenkins
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    user: root
+    
   mongo:
     image: mongo:latest
     ports:
       - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongo", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  jenkins_home:
+  mongo_data:
